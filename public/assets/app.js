@@ -70,7 +70,8 @@ function buildLayout() {
   const page = location.pathname.split('/').pop() || 'index.html';
   const link = (file, label) => `<a href="${file}" ${page === file ? 'class="active" aria-current="page"' : ''}>${label}</a>`;
   $('#site-header').innerHTML = `<nav class="nav" aria-label="Main"><div class="container navin">
-<a class="brand" href="index.html"><img src="assets/logo.png" alt="" height="40"> Ability<b>Bridge</b></a>    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="links">Menu</button>
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="" height="40"> Ability<b>Bridge</b></a>
+    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="links">Menu</button>
     <div class="links" id="links">${link('services.html', 'Services')}${link('products.html', 'Products')}
     ${link('performances.html', 'Performances')}${link('about.html', 'About')}
     <a class="btn sun" id="auth-link" href="login.html">Sign in</a></div></div></nav>`;
@@ -86,22 +87,39 @@ function buildLayout() {
 }
 
 // ---------- 4. Services (fixed price list) ----------
+// Built-in price list. It is shown if the database cannot be reached, so visitors always see our services.
+const FALLBACK_SERVICES = [
+  {id:1,category:'Graphic Designing',title:'Social media post design',description:'One custom social media post design. Includes JPG/PNG export and one revision.',price_pkr:800,price_unit:'per design',turnaround:'2–3 days'},
+  {id:2,category:'Graphic Designing',title:'Flyer or poster design',description:'One clean flyer or poster design, print-ready PDF and web JPG. Includes one revision.',price_pkr:1500,price_unit:'per design',turnaround:'2–3 days'},
+  {id:3,category:'Graphic Designing',title:'Business card design',description:'Front and back business card layout with print-ready PDF.',price_pkr:1800,price_unit:'per design',turnaround:'2–3 days'},
+  {id:4,category:'Logo Designing',title:'Basic logo package',description:'Two initial concepts, two revision rounds and final PNG/JPG/PDF files.',price_pkr:3000,price_unit:'per project',turnaround:'3–5 days'},
+  {id:5,category:'Logo Designing',title:'Logo plus brand starter',description:'Logo, colour palette, typography suggestions and a simple brand usage sheet.',price_pkr:5500,price_unit:'per project',turnaround:'5–7 days'},
+  {id:6,category:'Web Developing',title:'Single-page landing website',description:'Responsive one-page informational website. Hosting, domain and paid tools are not included.',price_pkr:15000,price_unit:'per project',turnaround:'5–7 days'},
+  {id:7,category:'Web Developing',title:'Small business website',description:'Up to five informational pages with responsive layout and contact form. Hosting and domain billed separately.',price_pkr:30000,price_unit:'per project',turnaround:'10–14 days'},
+  {id:8,category:'Video Editing',title:'Short video or reel edit',description:'Edit one supplied clip up to 60 seconds with cuts, captions and music.',price_pkr:1500,price_unit:'per video',turnaround:'2–3 days'},
+  {id:9,category:'Video Editing',title:'YouTube video edit',description:'Basic edit of supplied footage up to 5 minutes, with cuts, titles and audio balancing.',price_pkr:3500,price_unit:'per video',turnaround:'3–5 days'},
+];
+
+function drawServices(target, rows) {
+  window.serviceList = rows;
+  target.innerHTML = rows.map((x) => `<article class="card">
+    <div class="icon" aria-hidden="true">${ICONS[x.category] || '⭐'}</div>
+    <span class="tag">${esc(x.category)}</span><h3>${esc(x.title)}</h3>
+    <p class="muted small">${esc(x.description)}</p>
+    <div class="push"><div class="price">${money(x.price_pkr)} <small>${esc(x.price_unit)}</small></div>
+    <p class="small muted">Delivery: ${esc(x.turnaround || 'Agreed with provider')}</p>
+    <button onclick="requestService(${x.id})">Request this service</button></div></article>`).join('');
+}
+
 async function showServices() {
   const target = $('#service-catalog');
   if (!target) return;
   try {
     const rows = await api('/services');
-    window.serviceList = rows;
-    target.innerHTML = rows.map((x) => `<article class="card">
-      <div class="icon" aria-hidden="true">${ICONS[x.category] || '⭐'}</div>
-      <span class="tag">${esc(x.category)}</span><h3>${esc(x.title)}</h3>
-      <p class="muted small">${esc(x.description)}</p>
-      <div class="push"><div class="price">${money(x.price_pkr)} <small>${esc(x.price_unit)}</small></div>
-      <p class="small muted">Delivery: ${esc(x.turnaround || 'Agreed with provider')}</p>
-      <button onclick="requestService(${x.id})">Request this service</button></div></article>`).join('')
-      || '<div class="empty">No services are available right now.</div>';
+    drawServices(target, rows.length ? rows : FALLBACK_SERVICES);
   } catch (e) {
-    target.innerHTML = `<div class="empty">${esc(e.message)}. Have the Supabase keys been added?</div>`;
+    console.warn('Services could not be loaded from the database:', e.message);
+    drawServices(target, FALLBACK_SERVICES);   // still show prices to visitors
   }
 }
 
@@ -213,7 +231,7 @@ async function showDashboard() {
     const [requests, orders] = await Promise.all([api('/my/service-requests'), api('/my/orders')]);
     drawMyRequests(requests, orders.filter((o) => o.buyer_id === session.user.id));
     if (isSeller) { drawIncoming(orders.filter((o) => o.seller_id === session.user.id)); drawListings(); }
-  } catch (e) { root.innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+  } catch (e) { root.innerHTML = `<div class="msg bad">${esc(e.message)}<br><a href="login.html">Sign in again</a> · <a href="/api/health">Check server setup</a></div>`; }
 }
 
 function drawProfile(me) {
