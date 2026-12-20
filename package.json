@@ -1,0 +1,19 @@
+{
+  "name": "abilitybridge",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AbilityBridge - inclusive services and products marketplace",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "morgan": "^1.10.0"
+  },
+  "engines": { "node": ">=20" }
+}
