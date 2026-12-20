@@ -45,7 +45,13 @@ async function getProfile(userId) {
 }
 
 // ---- 4. Public routes ----
-app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+// Open /api/health in your browser to check that the keys were added on the server.
+app.get('/api/health', (req, res) => res.json({
+  status: 'ok',
+  SUPABASE_URL: !!process.env.SUPABASE_URL,
+  SUPABASE_ANON_KEY: !!process.env.SUPABASE_ANON_KEY,
+  SUPABASE_SERVICE_ROLE_KEY: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
+}));
 
 app.get('/api/services', async (req, res, next) => {
   try {
