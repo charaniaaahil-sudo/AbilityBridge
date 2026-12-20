@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in | AbilityBridge</title><meta name="description" content="Sign in or create your AbilityBridge account.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css"></head><body>
+<a class="skip" href="#main">Skip to content</a><div id="site-header"></div>
+
+<main id="main" class="container"><div class="panel formbox"><h1>Sign in or join</h1>
+<p class="muted">Use a valid email. You may need to confirm it.</p>
+<form id="auth-form"><label for="signup-mode">I want to</label>
+<select class="field" name="mode" id="signup-mode"><option value="signin">Sign in</option><option value="signup">Create an account</option></select>
+<div class="signup-only hidden"><label>Full name</label><input class="field" name="full_name" autocomplete="name"></div>
+<label>Email</label><input class="field" name="email" type="email" required autocomplete="email">
+<label>Password (8+ characters)</label><input class="field" name="password" type="password" required minlength="8" autocomplete="current-password">
+<div class="signup-only hidden"><label>Account type</label><select class="field" name="account_type"><option value="buyer">Buyer: I want to hire or buy</option><option value="seller">Seller: I want to offer my work</option></select></div>
+<p></p><button>Continue</button></form><p id="form-message" class="hidden" role="alert"></p>
+<p class="note">By continuing you agree to use the platform respectfully and share accurate information.</p></div></main>
+<div id="site-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="assets/app.js"></script></body></html>
